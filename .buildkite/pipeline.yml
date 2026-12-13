@@ -1,0 +1,14 @@
+# Runs only on the Elastic CI Stack agents inside the CI VPC, which reach the Socket Firewall
+# at https://socket-firewall.ci.internal (settings + demo CA come from the agent boot script).
+agents:
+  queue: default
+  stack: socket-firewall-demo-buildkite
+
+steps:
+  - label: ":maven: Maven Central through Socket Firewall + tests"
+    command: sh .buildkite/ci.sh
+    plugins:
+      - docker#v5.15.0:
+          image: maven:3.9-eclipse-temurin-21
+          volumes: ["/etc/socket-firewall:/etc/socket-firewall:ro"]
+          environment: [SOCKET_FIREWALL_URL, MAVEN_MIRROR_URL]
