@@ -21,6 +21,13 @@
       <artifactId>gson</artifactId>
       <version>2.13.2</version>
     </dependency>
+    <!-- Blocked on purpose: the demo org's Socket policy blocks every 0.x version, so the firewall
+         returns 403 for this jar. JSpecify is annotations only with no dependencies (1.0.0 is allowed). -->
+    <dependency>
+      <groupId>org.jspecify</groupId>
+      <artifactId>jspecify</artifactId>
+      <version>0.3.0</version>
+    </dependency>
     <dependency>
       <groupId>org.junit.jupiter</groupId>
       <artifactId>junit-jupiter</artifactId>
