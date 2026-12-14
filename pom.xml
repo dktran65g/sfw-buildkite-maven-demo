@@ -36,6 +36,22 @@
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-resources-plugin</artifactId>
         <version>3.5.0</version>
+        <!-- Every maven-resources-plugin release depends on a 0.x plexus-build-api (3.5.0 pulls
+             org.sonatype.plexus:plexus-build-api 0.0.7 and org.eclipse.sisu.plexus 0.9.0.M4), which
+             the demo org's Socket policy blocks (rule "Alerts in version 0.*"). Excluding them breaks
+             the plugin. This project has no src/main/resources or src/test/resources, so the two
+             default executions copy nothing; unbinding them means Maven never resolves the plugin's
+             dependencies. Add resources later and these executions need to come back. -->
+        <executions>
+          <execution>
+            <id>default-resources</id>
+            <phase>none</phase>
+          </execution>
+          <execution>
+            <id>default-testResources</id>
+            <phase>none</phase>
+          </execution>
+        </executions>
       </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>

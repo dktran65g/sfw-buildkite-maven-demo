@@ -28,9 +28,26 @@ inside the CI VPC.
 
 ## Socket policy note
 
-Maven's plugin runtime depends on Eclipse Sisu (`org.eclipse.sisu.*` 0.9.x) and on
-`org.sonatype.plexus:plexus-build-api` 0.0.7. A Socket policy rule that blocks every 0.x version
-will block those artifacts and fail the build.
+The demo org's policy blocks every 0.x version (rule "Alerts in version 0.*"). The only 0.x artifacts
+this build needed came from `maven-resources-plugin` 3.5.0:
+
+```
+maven-resources-plugin 3.5.0 -> maven-filtering 3.5.0 -> org.codehaus.plexus:plexus-build-api 1.2.0
+  -> org.sonatype.plexus:plexus-build-api 0.0.7          (blocked)
+  -> org.eclipse.sisu:org.eclipse.sisu.plexus 0.9.0.M4   (blocked)
+```
+
+Every release of the resources plugin depends on some 0.x `plexus-build-api`, and excluding the two
+artifacts breaks the plugin (Guice cannot inject `MavenResourcesFiltering`). This project has no
+`src/main/resources` or `src/test/resources`, so `pom.xml` unbinds the two default resources
+executions (`<phase>none</phase>`). Maven then never resolves that plugin's dependencies, and the
+compiler and surefire plugins need nothing from the 0.x range.
+
+If you add resource files, restore those executions and either allow the two artifacts in the
+Socket policy or narrow the 0.x rule.
+
+Verified in `maven:3.9-eclipse-temurin-21` through the firewall: `BUILD SUCCESS`, 8 tests, 118
+artifacts via Socket Firewall, 0 from any other repository.
 
 ## Run locally
 
