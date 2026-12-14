@@ -12,6 +12,16 @@ ECS Fargate in a private CI VPC.
 | `/id` | a new UUID |
 | `/stats?n=3,1,2` | `{"count":3,"sum":6.0,"mean":2.0,"sorted":[1.0,2.0,3.0]}` |
 
+## Branches
+
+| Branch | What happens on Buildkite |
+|---|---|
+| `main` | every plugin and dependency comes through the Socket Firewall, then the 8 tests pass |
+| `demo/blocked-dependency` | adds `org.jspecify:jspecify:0.3.0`. The demo org's policy blocks every 0.x version, so the firewall returns 403 for the jar (`Blocked by Socket Security Policy`) and Maven stops |
+
+JSpecify is annotations only with no dependencies, so nothing risky could reach the agent even if the
+block were turned off. Version 1.0.0 is allowed.
+
 ## How the build proves the firewall path
 
 - `.buildkite/settings.xml` mirrors every repository (`mirrorOf *`) to `${env.MAVEN_MIRROR_URL}`,
